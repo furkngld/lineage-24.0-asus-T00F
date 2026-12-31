@@ -416,8 +416,11 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          chmod +x "$REPO_SRC/scripts/apply-patches.sh"
-          "$REPO_SRC/scripts/apply-patches.sh" "$BUILD_ROOT"
+          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
+          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
+          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
+          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
+          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
 
       - name: Build ONLY changed delta targets with warm ccache
         run: |
@@ -786,8 +789,11 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          chmod +x "$REPO_SRC/scripts/apply-patches.sh"
-          "$REPO_SRC/scripts/apply-patches.sh" "$BUILD_ROOT"
+          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
+          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
+          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
+          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
+          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
 
       - name: Build LineageOS 24.0 ROM ZIP (Stage 1, soft limit 320m)
         id: build
@@ -1192,8 +1198,11 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          chmod +x "$REPO_SRC/scripts/apply-patches.sh"
-          "$REPO_SRC/scripts/apply-patches.sh" "$BUILD_ROOT"
+          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
+          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
+          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
+          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
+          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
 
       - name: Finish LineageOS 24.0 ROM ZIP with warm ccache
         id: build2
