@@ -24,3 +24,28 @@ filegroup {
     name: "trusty_qemu_shared_files",
     srcs: ["trusty-stubs/share/qemu/dummy.rom"],
 }
+
+// Stubs for GKI microdroid module filegroups from
+// kernel/prebuilts/common-modules/virtual-device/{6.6,6.12}/* removed by
+// manifests/slim.xml. packages/modules/Virtualization references these names
+// in its initrd genrules; T00F never builds microdroid GKI initrds.
+filegroup {
+    name: "microdroid_gki_modules-android15-6.6-arm64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
+
+filegroup {
+    name: "microdroid_gki_modules-android15-6.6-x86_64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
+
+filegroup {
+    name: "microdroid_gki_modules-android16-6.12-arm64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
+
+filegroup {
+    name: "microdroid_gki_modules-android16-6.12-x86_64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
+
