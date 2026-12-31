@@ -50,7 +50,8 @@
        mts-target-sdk-version-current and related defaults referenced by
        other modules, so removing them breaks Soong analysis. -->
   <!-- Keep jdk8: apache-commons-io/lang reference its rt.jar/jce.jar paths.
-       Keep jdk21: defines the javap build tool and provides
-       prebuilts/jdk/jdk21/linux-x86 required by art/tools/ahat; non-linux
-       JDK 21 variants are pruned after sync instead. -->
+       Drop jdk21: its full prebuilt blobs push 15 GiB runners into swap
+       thrash during Soong analysis; device/Android.bp stubs javap and the
+       prebuilts/jdk/jdk21/linux-x86 path are created in the overlay step. -->
+  <remove-project name="platform/prebuilts/jdk/jdk21" />
 </manifest>
