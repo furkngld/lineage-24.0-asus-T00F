@@ -401,7 +401,7 @@ jobs:
               [ "$(basename "$rdir")" = "1.75.0" ] || rm -rf "$rdir"
             done
           fi
-          for jdir in prebuilts/jdk/jdk17/*; do
+          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
@@ -800,7 +800,7 @@ jobs:
             done
           fi
           # JDK 17 Linux x86_64 is the only Java toolchain used on this host.
-          for jdir in prebuilts/jdk/jdk17/*; do
+          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
@@ -1247,7 +1247,7 @@ jobs:
             done
           fi
           # JDK 17 Linux x86_64 is the only Java toolchain used on this host.
-          for jdir in prebuilts/jdk/jdk17/*; do
+          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
