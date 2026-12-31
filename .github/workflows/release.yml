@@ -62,9 +62,9 @@ env:
   BUILD_HOSTNAME: github
   KBUILD_BUILD_USER: furkngld
   KBUILD_BUILD_HOST: github
-  GOGC: '50'
+  GOGC: '20'
   # Cap Go heap for soong_build on the 15 GiB runner (avoids swap thrash / runner shutdown).
-  GOMEMLIMIT: '12GiB'
+  GOMEMLIMIT: '8GiB'
   LANG: C
 
 jobs:
@@ -438,7 +438,7 @@ jobs:
           JOBS="${{ inputs.jobs || '0' }}"
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
-            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
+            if [ "$JOBS" -gt 2 ]; then JOBS=2; fi
           fi
 
           export USE_CCACHE=1
@@ -462,11 +462,11 @@ jobs:
           export WITH_DEXPREOPT="true"
           export ART_MODULE_BUILD_FROM_SOURCE=true
           export TMPDIR=/mnt/tmp
-          export _JAVA_OPTIONS="-Xmx3g"
+          export _JAVA_OPTIONS="-Xmx2g"
           export NINJA_STATUS="[%f/%t %p] "
 
           echo "=== Building delta targets: out/target/product/T00F/module-info.json ${TARGETS} ==="
-          m -j"${JOBS}" out/target/product/T00F/module-info.json ${TARGETS}
+          nice -n 15 m -j"${JOBS}" out/target/product/T00F/module-info.json ${TARGETS}
           ccache -s || true
 
       - name: Save updated ccache
@@ -654,7 +654,7 @@ jobs:
             echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
+            sudo sysctl -w vm.swappiness=20 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
@@ -846,7 +846,7 @@ jobs:
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
             # Cap auto jobs at 3: -j4 + Xmx6g JVMs OOM-killed the runner (run 49157328078)
-            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
+            if [ "$JOBS" -gt 2 ]; then JOBS=2; fi
           fi
 
           export USE_CCACHE=1
@@ -869,7 +869,7 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
-          export _JAVA_OPTIONS="-Xmx3g"
+          export _JAVA_OPTIONS="-Xmx2g"
 
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
@@ -897,7 +897,7 @@ jobs:
               sleep 2
             done ) &
           FREE_PID=$!
-          timeout --signal=INT --kill-after=5m 320m build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
+          timeout --signal=INT --kill-after=5m 320m nice -n 15 build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
@@ -1105,7 +1105,7 @@ jobs:
             echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
+            sudo sysctl -w vm.swappiness=20 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
@@ -1292,7 +1292,7 @@ jobs:
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
             # Cap auto jobs at 3: -j4 + Xmx6g JVMs OOM-killed the runner (run 49157328078)
-            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
+            if [ "$JOBS" -gt 2 ]; then JOBS=2; fi
           fi
 
           export USE_CCACHE=1
@@ -1310,7 +1310,7 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
-          export _JAVA_OPTIONS="-Xmx3g"
+          export _JAVA_OPTIONS="-Xmx2g"
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
           ( while :; do
@@ -1337,7 +1337,7 @@ jobs:
               sleep 2
             done ) &
           FREE_PID=$!
-          build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
+          nice -n 15 build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
