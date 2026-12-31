@@ -1,4 +1,4 @@
-name: Build & Auto-Release LineageOS 21.0 (Android 14) ROM ZIP (T00F / T00J)
+name: Build & Auto-Release LineageOS 24.0 (Android 17) ROM ZIP (T00F / T00J)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag (e.g. v21.0-20261213). Leave empty for auto date tag.'
+        description: 'Release tag (e.g. v24.0-20261213). Leave empty for auto date tag.'
         required: false
         default: ''
       build_type:
@@ -46,13 +46,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: los21-release-${{ github.ref }}
+  group: los24-release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  BUILD_ROOT: /opt/los21
+  BUILD_ROOT: /opt/los24
   CCACHE_DIR: /opt/ccache
-  CCACHE_BASEDIR: /opt/los21
+  CCACHE_BASEDIR: /opt/los24
   CCACHE_MAXSIZE: '8G'
   CCACHE_COMPRESS: '1'
   CCACHE_COMPRESSLEVEL: '6'
@@ -99,7 +99,7 @@ jobs:
             [ -z "$tag" ] && continue
             INFO="$(gh release view "$tag" --json body,assets 2>/dev/null || true)"
             [ -z "$INFO" ] && continue
-            HAS_ZIP="$(echo "$INFO" | jq -r '[.assets[].name | select(test("^lineage-21\\.0-.*-UNOFFICIAL-T00F\\.zip$"))] | length')"
+            HAS_ZIP="$(echo "$INFO" | jq -r '[.assets[].name | select(test("^lineage-24\\.0-.*-UNOFFICIAL-T00F\\.zip$"))] | length')"
             BODY="$(echo "$INFO" | jq -r '.body // ""')"
             if [ "$HAS_ZIP" -ge 1 ] && echo "$BODY" | grep -q 'DEXPREOPT: `true`'; then
               CAND_SHA="$(echo "$BODY" | sed -n 's/.*\*\*Commit:\*\* `\([0-9a-f]\{7,40\}\)`.*/\1/p' | head -n1)"
@@ -171,7 +171,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /opt/gcc49-x86
-          key: los21-t00f-gcc49-x86-v1
+          key: los24-t00f-gcc49-x86-v1
 
       - name: Build Linux 3.10.107 kernel & repack boot.img
         if: steps.plan.outputs.needs_kernel == 'true'
@@ -225,13 +225,13 @@ jobs:
           BASE_TAG="${{ needs.plan.outputs.base_tag }}"
           mkdir -p "$RUNNER_TEMP/base_rom" "$RUNNER_TEMP/out"
           gh release download "$BASE_TAG" \
-            --pattern "lineage-21.0-*-UNOFFICIAL-T00F.zip" \
+            --pattern "lineage-24.0-*-UNOFFICIAL-T00F.zip" \
             --dir "$RUNNER_TEMP/base_rom" --clobber
-          BASE_ZIP="$(ls -1 "$RUNNER_TEMP/base_rom"/lineage-21.0-*-UNOFFICIAL-T00F.zip | head -n1)"
+          BASE_ZIP="$(ls -1 "$RUNNER_TEMP/base_rom"/lineage-24.0-*-UNOFFICIAL-T00F.zip | head -n1)"
 
           TODAY="$(date -u +%Y%m%d)"
-          ROM_ZIP="$RUNNER_TEMP/out/lineage-21.0-${TODAY}-UNOFFICIAL-T00F.zip"
-          DELTA_ZIP="$RUNNER_TEMP/out/lineage-21.0-${TODAY}-DELTA-T00F.zip"
+          ROM_ZIP="$RUNNER_TEMP/out/lineage-24.0-${TODAY}-UNOFFICIAL-T00F.zip"
+          DELTA_ZIP="$RUNNER_TEMP/out/lineage-24.0-${TODAY}-DELTA-T00F.zip"
           BOOT_ARG=""
           [ -f "$RUNNER_TEMP/boot.img" ] && BOOT_ARG="--boot-img $RUNNER_TEMP/boot.img"
 
@@ -256,12 +256,12 @@ jobs:
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG="v21.0-$(date -u +%Y%m%d-%H%M)"
+            TAG="v24.0-$(date -u +%Y%m%d-%H%M)"
           fi
 
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          ## LineageOS 21.0 (Android 14 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
+          ## LineageOS 24.0 (Android 17 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
 
           - **Build Mode:** \`fast\` (repacked onto \`${BASE_TAG}\`)
           - **Build Variant:** \`userdebug\` (DEXPREOPT: \`true\`)
@@ -281,7 +281,7 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "LineageOS 21.0 (Android 14) ASUS Zenfone 5 T00F/T00J (${TAG})" \
+              --title "LineageOS 24.0 (Android 17) ASUS Zenfone 5 T00F/T00J (${TAG})" \
               --notes-file "$NOTES_FILE"
           fi
 
@@ -344,11 +344,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-delta-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-delta-${{ github.run_attempt }}
           restore-keys: |
-            los21-t00f-ccache-
+            los24-t00f-ccache-
 
-      - name: Sync slim LineageOS-UL 21.0 source tree (skip WebView LFS for delta)
+      - name: Sync slim LineageOS 24.0 source tree (skip WebView LFS for delta)
         run: |
           set -euxo pipefail
           mkdir -p "$HOME/bin"
@@ -361,8 +361,8 @@ jobs:
 
           cd "$BUILD_ROOT"
           repo init \
-            -u https://github.com/LineageOS-UL/android.git \
-            -b lineage-21.0 \
+            -u https://github.com/LineageOS/android.git \
+            -b lineage-24.0 \
             --depth=1 \
             -g default,-mips,-darwin,-notdefault,-qcom
 
@@ -467,7 +467,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-delta-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-delta-${{ github.run_attempt }}
 
       - name: Download base ROM, repack standalone + delta ZIP & publish release
         env:
@@ -478,13 +478,13 @@ jobs:
           BASE_TAG="${{ needs.plan.outputs.base_tag }}"
           mkdir -p "$RUNNER_TEMP/base_rom" "$RUNNER_TEMP/out"
           gh release download "$BASE_TAG" \
-            --pattern "lineage-21.0-*-UNOFFICIAL-T00F.zip" \
+            --pattern "lineage-24.0-*-UNOFFICIAL-T00F.zip" \
             --dir "$RUNNER_TEMP/base_rom" --clobber
-          BASE_ZIP="$(ls -1 "$RUNNER_TEMP/base_rom"/lineage-21.0-*-UNOFFICIAL-T00F.zip | head -n1)"
+          BASE_ZIP="$(ls -1 "$RUNNER_TEMP/base_rom"/lineage-24.0-*-UNOFFICIAL-T00F.zip | head -n1)"
 
           TODAY="$(date -u +%Y%m%d)"
-          ROM_ZIP="$RUNNER_TEMP/out/lineage-21.0-${TODAY}-UNOFFICIAL-T00F.zip"
-          DELTA_ZIP="$RUNNER_TEMP/out/lineage-21.0-${TODAY}-DELTA-T00F.zip"
+          ROM_ZIP="$RUNNER_TEMP/out/lineage-24.0-${TODAY}-UNOFFICIAL-T00F.zip"
+          DELTA_ZIP="$RUNNER_TEMP/out/lineage-24.0-${TODAY}-DELTA-T00F.zip"
           BOOT_IMG="$BUILD_ROOT/out/target/product/T00F/boot.img"
           BOOT_ARG=""
           [ -f "$BOOT_IMG" ] && BOOT_ARG="--boot-img $BOOT_IMG"
@@ -512,12 +512,12 @@ jobs:
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
           else
-            TAG="v21.0-$(date -u +%Y%m%d-%H%M)"
+            TAG="v24.0-$(date -u +%Y%m%d-%H%M)"
           fi
 
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          ## LineageOS 21.0 (Android 14 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
+          ## LineageOS 24.0 (Android 17 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
 
           - **Build Mode:** \`delta\` (repacked onto \`${BASE_TAG}\`; built targets: \`${TARGETS_STR}\`)
           - **Build Variant:** \`${{ inputs.build_type || 'userdebug' }}\` (DEXPREOPT: \`true\`)
@@ -537,12 +537,12 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "LineageOS 21.0 (Android 14) ASUS Zenfone 5 T00F/T00J (${TAG})" \
+              --title "LineageOS 24.0 (Android 17) ASUS Zenfone 5 T00F/T00J (${TAG})" \
               --notes-file "$NOTES_FILE"
           fi
 
   stage1:
-    name: Stage 1 — Full Sync, Warm ccache & Build LineageOS-UL 21.0 (T00F/T00J)
+    name: Stage 1 — Full Sync, Warm ccache & Build LineageOS 24.0 (T00F/T00J)
     needs: plan
     if: needs.plan.outputs.mode == 'full'
     runs-on: ubuntu-22.04
@@ -638,7 +638,7 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 14 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
+          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
           # Use compressed zram swap (no disk cost); fall back to disk swap only if
           # zram cannot be enabled.
           sudo modprobe zram num_devices=1 || true
@@ -664,11 +664,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
           restore-keys: |
-            los21-t00f-ccache-
+            los24-t00f-ccache-
 
-      - name: Sync slim LineageOS-UL 21.0 (Android 14) source tree
+      - name: Sync slim LineageOS 24.0 (Android 17) source tree
         run: |
           set -euxo pipefail
           mkdir -p "$HOME/bin"
@@ -682,8 +682,8 @@ jobs:
 
           cd "$BUILD_ROOT"
           repo init \
-            -u https://github.com/LineageOS-UL/android.git \
-            -b lineage-21.0 \
+            -u https://github.com/LineageOS/android.git \
+            -b lineage-24.0 \
             --depth=1 \
             -g default,-mips,-darwin,-notdefault,-qcom
 
@@ -775,7 +775,7 @@ jobs:
           rm -rf platform_testing/tools/automotive/proxy
           df -h
 
-      - name: Overlay ASUS Zenfone 5 (T00F/T00J) trees & apply 20 Android 14 patches
+      - name: Overlay ASUS Zenfone 5 (T00F/T00J) trees & apply 20 Android 17 patches
         run: |
           set -euxo pipefail
           REPO_SRC="$GITHUB_WORKSPACE/repo"
@@ -789,7 +789,7 @@ jobs:
           chmod +x "$REPO_SRC/scripts/apply-patches.sh"
           "$REPO_SRC/scripts/apply-patches.sh" "$BUILD_ROOT"
 
-      - name: Build LineageOS-UL 21.0 ROM ZIP (Stage 1, soft limit 320m)
+      - name: Build LineageOS 24.0 ROM ZIP (Stage 1, soft limit 320m)
         id: build
         run: |
           set -uo pipefail
@@ -900,7 +900,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
 
       - name: Publish GitHub Release (if completed in Stage 1)
         if: steps.build.outputs.completed == 'true'
@@ -909,14 +909,14 @@ jobs:
         run: |
           set -euxo pipefail
           OUT_DIR="$BUILD_ROOT/out/target/product/T00F"
-          ROM_ZIP="$(ls -1t "$OUT_DIR"/lineage-21.0-*-UNOFFICIAL-T00F.zip | head -n 1)"
+          ROM_ZIP="$(ls -1t "$OUT_DIR"/lineage-24.0-*-UNOFFICIAL-T00F.zip | head -n 1)"
           BOOT_IMG="$OUT_DIR/boot.img"
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then
             if [[ "${{ github.ref }}" == refs/tags/* ]]; then
               TAG="${GITHUB_REF#refs/tags/}"
             else
-              TAG="v21.0-$(date -u +%Y%m%d-%H%M)"
+              TAG="v24.0-$(date -u +%Y%m%d-%H%M)"
             fi
           fi
           SHA_FILE="${ROM_ZIP}.sha256sum"
@@ -932,7 +932,7 @@ jobs:
           fi
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          ## LineageOS 21.0 (Android 14 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
+          ## LineageOS 24.0 (Android 17 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
 
           - **Unified Device Support:** ASUS Zenfone 5 T00F (\`A500CG\`) & T00J (\`A501CG\`)
           - **Build Variant:** \`${BUILD_TYPE_VAL}\` (DEXPREOPT: \`${DEX_VAL}\`)
@@ -946,7 +946,7 @@ jobs:
           ${SHA_VAL}
           \`\`\`
           EOF
-          # gh needs a repo context; the build dir (/opt/los21) is not a git checkout
+          # gh needs a repo context; the build dir (/opt/los24) is not a git checkout
           # (run 50795490789 built the ROM but "gh release create" died: not a git repository).
           export GH_REPO="$GITHUB_REPOSITORY"
           cd "$GITHUB_WORKSPACE/repo"
@@ -956,12 +956,12 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "LineageOS 21.0 (Android 14) ASUS Zenfone 5 T00F/T00J (${TAG})" \
+              --title "LineageOS 24.0 (Android 17) ASUS Zenfone 5 T00F/T00J (${TAG})" \
               --notes-file "$NOTES_FILE"
           fi
 
   stage2:
-    name: Stage 2 — Finish LineageOS-UL 21.0 Build with Warm ccache & Release
+    name: Stage 2 — Finish LineageOS 24.0 Build with Warm ccache & Release
     needs: stage1
     if: needs.stage1.outputs.need_stage2 == 'true'
     runs-on: ubuntu-22.04
@@ -1054,7 +1054,7 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 14 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
+          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
           # Use compressed zram swap (no disk cost); fall back to disk swap only if
           # zram cannot be enabled.
           sudo modprobe zram num_devices=1 || true
@@ -1080,11 +1080,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-s1-${{ github.run_attempt }}
           restore-keys: |
-            los21-t00f-ccache-
+            los24-t00f-ccache-
 
-      - name: Sync slim LineageOS-UL 21.0 source tree & apply patches
+      - name: Sync slim LineageOS 24.0 source tree & apply patches
         run: |
           set -euxo pipefail
           mkdir -p "$HOME/bin"
@@ -1098,8 +1098,8 @@ jobs:
 
           cd "$BUILD_ROOT"
           repo init \
-            -u https://github.com/LineageOS-UL/android.git \
-            -b lineage-21.0 \
+            -u https://github.com/LineageOS/android.git \
+            -b lineage-24.0 \
             --depth=1 \
             -g default,-mips,-darwin,-notdefault,-qcom
           mkdir -p .repo/local_manifests
@@ -1195,7 +1195,7 @@ jobs:
           chmod +x "$REPO_SRC/scripts/apply-patches.sh"
           "$REPO_SRC/scripts/apply-patches.sh" "$BUILD_ROOT"
 
-      - name: Finish LineageOS-UL 21.0 ROM ZIP with warm ccache
+      - name: Finish LineageOS 24.0 ROM ZIP with warm ccache
         id: build2
         run: |
           set -euxo pipefail
@@ -1284,7 +1284,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /opt/ccache
-          key: los21-t00f-ccache-${{ github.run_id }}-s2-${{ github.run_attempt }}
+          key: los24-t00f-ccache-${{ github.run_id }}-s2-${{ github.run_attempt }}
 
       - name: Publish GitHub Release with ROM ZIP
         env:
@@ -1292,14 +1292,14 @@ jobs:
         run: |
           set -euxo pipefail
           OUT_DIR="$BUILD_ROOT/out/target/product/T00F"
-          ROM_ZIP="$(ls -1t "$OUT_DIR"/lineage-21.0-*-UNOFFICIAL-T00F.zip | head -n 1)"
+          ROM_ZIP="$(ls -1t "$OUT_DIR"/lineage-24.0-*-UNOFFICIAL-T00F.zip | head -n 1)"
           BOOT_IMG="$OUT_DIR/boot.img"
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then
             if [[ "${{ github.ref }}" == refs/tags/* ]]; then
               TAG="${GITHUB_REF#refs/tags/}"
             else
-              TAG="v21.0-$(date -u +%Y%m%d-%H%M)"
+              TAG="v24.0-$(date -u +%Y%m%d-%H%M)"
             fi
           fi
           SHA_FILE="${ROM_ZIP}.sha256sum"
@@ -1315,7 +1315,7 @@ jobs:
           fi
           NOTES_FILE="$RUNNER_TEMP/release-notes.md"
           cat > "$NOTES_FILE" <<EOF
-          ## LineageOS 21.0 (Android 14 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
+          ## LineageOS 24.0 (Android 17 / LineageOS-UL) — ASUS Zenfone 5 (T00F / T00J)
 
           - **Unified Device Support:** ASUS Zenfone 5 T00F (\`A500CG\`) & T00J (\`A501CG\`)
           - **Build Variant:** \`${BUILD_TYPE_VAL}\` (DEXPREOPT: \`${DEX_VAL}\`)
@@ -1329,7 +1329,7 @@ jobs:
           ${SHA_VAL}
           \`\`\`
           EOF
-          # gh needs a repo context; the build dir (/opt/los21) is not a git checkout
+          # gh needs a repo context; the build dir (/opt/los24) is not a git checkout
           # (run 50795490789 built the ROM but "gh release create" died: not a git repository).
           export GH_REPO="$GITHUB_REPOSITORY"
           cd "$GITHUB_WORKSPACE/repo"
@@ -1339,6 +1339,6 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
-              --title "LineageOS 21.0 (Android 14) ASUS Zenfone 5 T00F/T00J (${TAG})" \
+              --title "LineageOS 24.0 (Android 17) ASUS Zenfone 5 T00F/T00J (${TAG})" \
               --notes-file "$NOTES_FILE"
           fi

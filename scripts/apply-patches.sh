@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-    echo "Usage: $0 <path-to-lineage-21.0-root>"
+    echo "Usage: $0 <path-to-lineage-24.0-root>"
     exit 1
 fi
 
@@ -120,4 +120,4 @@ if jcc.is_file():
         sys.exit(1)
 PYEOF
 
-echo "All $APPLIED Android 14 / LineageOS-UL 21.0 patches applied cleanly."
+echo "All $APPLIED Android 17 / LineageOS-UL 24.0 patches applied cleanly."

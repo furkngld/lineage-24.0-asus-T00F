@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Repacks targeted delta artifacts + optional boot.img onto a base DEXPREOPT=true
-LineageOS 21.0 ROM ZIP, producing:
+LineageOS 24.0 ROM ZIP, producing:
   1) A complete standalone flashable ROM ZIP (--out-zip)
   2) A tiny PBRP/TWRP flashable delta patch ZIP (--delta-zip)
 """
@@ -313,9 +313,9 @@ def build_delta_zip(
         "ZIPFILE=$3",
         'ui_print() { echo "ui_print $1" >&"$OUTFD"; echo "ui_print" >&"$OUTFD"; }',
         'ui_print "========================================"',
-        'ui_print " LineageOS 21.0 T00F/T00J Delta Patch"',
+        'ui_print " LineageOS 24.0 T00F/T00J Delta Patch"',
         'ui_print "========================================"',
-        "TMP=/tmp/los21_delta",
+        "TMP=/tmp/los24_delta",
         "rm -rf $TMP && mkdir -p $TMP",
         'unzip -o "$ZIPFILE" -d "$TMP" >/dev/null 2>&1',
     ]
@@ -423,7 +423,7 @@ def main() -> int:
     if boot_img is not None and not boot_img.is_file():
         boot_img = None
 
-    with tempfile.TemporaryDirectory(prefix="los21_repack_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="los24_repack_") as tmp:
         work = Path(tmp)
         overlay = work / "overlay"
         overlay.mkdir()
@@ -518,7 +518,7 @@ def main() -> int:
         sys_prop_updates.update(plan.get("extra_system_props", {}))
         sys_prop_updates["ro.build.date"] = now_utc.strftime("%a %b %d %H:%M:%S UTC %Y")
         sys_prop_updates["ro.build.date.utc"] = str(int(now_utc.timestamp()))
-        sys_prop_updates["ro.lineage.version"] = f"21.0-{now_utc.strftime('%Y%m%d')}-UNOFFICIAL-T00F"
+        sys_prop_updates["ro.lineage.version"] = f"24.0-{now_utc.strftime('%Y%m%d')}-UNOFFICIAL-T00F"
 
         vnd_prop_updates: dict[str, str] = {}
         if plan.get("merge_vendor_prop"):

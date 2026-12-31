@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automatic smart build planner for LineageOS 21.0 ASUS Zenfone 5 (T00F/T00J).
+Automatic smart build planner for LineageOS 24.0 ASUS Zenfone 5 (T00F/T00J).
 
 Inspects git diff between the latest DEXPREOPT=true base release and HEAD,
 then picks the fastest safe build mode:
