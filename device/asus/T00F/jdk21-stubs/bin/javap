@@ -1,0 +1,3 @@
+#!/bin/sh
+# Unused stub; jdk21 is removed by slim manifest
+exit 1
