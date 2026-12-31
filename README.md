@@ -22,3 +22,14 @@ labels, release tags/names, workspace/cache keys and manifest branch were
 retargeted to official LineageOS 24.0 (Android 17). Device tree, kernel,
 vendor blobs and `patches/` are verbatim from 21.0 and require rebasing against
 the Android 17 base before a full build can succeed.
+
+### GLES RenderEngine on Android 17
+
+Official LineageOS 24.0 no longer ships the UL `GLESRenderEngine` chain needed
+by PowerVR SGX544MP2 (GLES 2.0 only). The `Ultra-Legacy-Hippeastrum`
+`lineage-23.2` fork (see `rigaz29/android_build_oppo_A37-24/PLAN-LOS24.md`
+§6.1, commits `e2e91300`, `cd1402b9`, `c7f2fee2`, `93877b86`, `fcc10e35`,
+`d4f1d339`, `9fe1c2a8`, `b3ddc63b`, `e4247554`) documents the required
+forward-port; 5 commitler apply cleanly and 4 need manual conflict resolution
+in `RenderEngine.cpp` / `Android.bp`. CI currently applies only the clean
+`egl_display_t::strings_t` initialization fix from `rigaz29`.

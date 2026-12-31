@@ -421,6 +421,11 @@ jobs:
           git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
           chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
           "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
+          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
+          # initialize egl_display_t::strings_t so a failed eglInitialize()
+          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
+          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
+            | git -C "$BUILD_ROOT/frameworks/native" am
 
       - name: Build ONLY changed delta targets with warm ccache
         run: |
@@ -794,6 +799,11 @@ jobs:
           git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
           chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
           "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
+          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
+          # initialize egl_display_t::strings_t so a failed eglInitialize()
+          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
+          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
+            | git -C "$BUILD_ROOT/frameworks/native" am
 
       - name: Build LineageOS 24.0 ROM ZIP (Stage 1, soft limit 320m)
         id: build
@@ -1203,6 +1213,11 @@ jobs:
           git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
           chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
           "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
+          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
+          # initialize egl_display_t::strings_t so a failed eglInitialize()
+          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
+          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
+            | git -C "$BUILD_ROOT/frameworks/native" am
 
       - name: Finish LineageOS 24.0 ROM ZIP with warm ccache
         id: build2
