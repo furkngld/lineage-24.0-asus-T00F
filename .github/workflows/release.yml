@@ -383,6 +383,11 @@ jobs:
           [ "$sync_ok" -eq 1 ]
 
           repo manifest -r -o "$HOME/build-manifest.xml" 2>/dev/null || echo '<manifest/>' > "$HOME/build-manifest.xml"
+          # Apply vendored LOS 24.0 legacy-device patches BEFORE dropping .repo:
+          # repo sync stores each project's .git as a gitfile pointing into .repo/projects,
+          # so git am --3way fails with "not a git repository" once .repo is removed.
+          chmod +x "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh"
+          "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh" "$BUILD_ROOT"
           rm -rf .repo
           mkdir -p .repo/repo
           printf 'print(open("%s").read())\n' "$HOME/build-manifest.xml" > .repo/repo/repo
@@ -405,7 +410,7 @@ jobs:
           find prebuilts/abi-dumps/vndk -type f -name '*.lsdump' -delete || true
           df -h
 
-      - name: Overlay ASUS Zenfone 5 (T00F/T00J) trees & apply patches
+      - name: Overlay ASUS Zenfone 5 (T00F/T00J) device/kernel/vendor trees
         run: |
           set -euxo pipefail
           REPO_SRC="$GITHUB_WORKSPACE/repo"
@@ -416,9 +421,6 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
-          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
-          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Build ONLY changed delta targets with warm ccache
         run: |
@@ -776,6 +778,11 @@ jobs:
           # LineageOS' build-manifest target runs `python3 .repo/repo/repo manifest -r`;
           # save the pinned manifest now and leave a tiny stub that replays it after .repo is dropped.
           repo manifest -r -o "$HOME/build-manifest.xml" 2>/dev/null || echo '<manifest/>' > "$HOME/build-manifest.xml"
+          # Apply vendored LOS 24.0 legacy-device patches BEFORE dropping .repo:
+          # repo sync stores each project's .git as a gitfile pointing into .repo/projects,
+          # so git am --3way fails with "not a git repository" once .repo is removed.
+          chmod +x "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh"
+          "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh" "$BUILD_ROOT"
           rm -rf .repo
           mkdir -p .repo/repo
           printf 'print(open("%s").read())\n' "$HOME/build-manifest.xml" > .repo/repo/repo
@@ -806,7 +813,7 @@ jobs:
           rm -rf platform_testing/tools/automotive/proxy
           df -h
 
-      - name: Overlay ASUS Zenfone 5 (T00F/T00J) trees & apply 20 Android 17 patches
+      - name: Overlay ASUS Zenfone 5 (T00F/T00J) device/kernel/vendor trees
         run: |
           set -euxo pipefail
           REPO_SRC="$GITHUB_WORKSPACE/repo"
@@ -817,9 +824,6 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
-          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
-          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Build LineageOS 24.0 ROM ZIP (Stage 1, soft limit 320m)
         id: build
@@ -1221,6 +1225,11 @@ jobs:
           # LineageOS' build-manifest target runs `python3 .repo/repo/repo manifest -r`;
           # save the pinned manifest now and leave a tiny stub that replays it after .repo is dropped.
           repo manifest -r -o "$HOME/build-manifest.xml" 2>/dev/null || echo '<manifest/>' > "$HOME/build-manifest.xml"
+          # Apply vendored LOS 24.0 legacy-device patches BEFORE dropping .repo:
+          # repo sync stores each project's .git as a gitfile pointing into .repo/projects,
+          # so git am --3way fails with "not a git repository" once .repo is removed.
+          chmod +x "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh"
+          "$GITHUB_WORKSPACE/repo/scripts/apply-los24.sh" "$BUILD_ROOT"
           rm -rf .repo
           mkdir -p .repo/repo
           printf 'print(open("%s").read())\n' "$HOME/build-manifest.xml" > .repo/repo/repo
@@ -1259,9 +1268,6 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
-          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
-          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Finish LineageOS 24.0 ROM ZIP with warm ccache
         id: build2
