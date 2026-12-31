@@ -39,16 +39,3 @@ filegroup {
     name: "microdroid_gki_modules-android15-6.6-x86_64",
     srcs: ["trusty-stubs/share/qemu/dummy.rom"],
 }
-
-// Stub for the "javap" prebuilt_build_tool defined in
-// platform/prebuilts/jdk/jdk21/Android.bp, which manifests/slim.xml removes to
-// save disk. external/cronet/stable references javap in JNI header genrules;
-// T00F uses a prebuilt WebView and does not build those genrules.
-prebuilt_build_tool {
-    name: "javap",
-    target: {
-        linux: {
-            src: "trusty-stubs/bin/javap",
-        },
-    },
-}
