@@ -63,6 +63,8 @@ env:
   KBUILD_BUILD_USER: furkngld
   KBUILD_BUILD_HOST: github
   GOGC: '50'
+  # Cap Go heap for soong_build on the 15 GiB runner (avoids swap thrash / runner shutdown).
+  GOMEMLIMIT: '12GiB'
   LANG: C
 
 jobs:
