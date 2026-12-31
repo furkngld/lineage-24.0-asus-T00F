@@ -235,6 +235,11 @@ TARGET_NO_TWO_STEP_RECOVERY := true
 TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888"
 TARGET_RECOVERY_FSTAB := device/asus/T00F/rootdir/etc/fstab.redhookbay
 TARGET_RECOVERY_DEVICE_MODULES := libinit_ctp librecovery_updater_ctp intel_prop thermald upi_ug31xx
+# Android 17 (lineage-24.0) defaults AB_OTA_UPDATER to true and rejects
+# TARGET_RECOVERY_UPDATER_LIBS in that mode. T00F is a legacy non-A/B device
+# using the Intel OSIP recovery updater, so opt into non-A/B OTA explicitly.
+AB_OTA_UPDATER := false
+TARGET_OTA_ALLOW_NON_AB := true
 TARGET_RECOVERY_UPDATER_LIBS += libosip_updater
 TARGET_RECOVERY_UPDATER_EXTRA_LIBS += libintel_updater liboempartitioning_static
 
