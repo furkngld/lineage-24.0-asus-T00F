@@ -691,19 +691,47 @@ jobs:
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/repo/manifests/slim.xml" .repo/local_manifests/slim.xml
 
+          # Mirror sync output to a log file so failures can be surfaced as a
+          # GitHub Actions ::error:: annotation (job log downloads are blocked here).
+          sync_log="$RUNNER_TEMP/sync.log"
+          : > "$sync_log"
+          sync_diag() {
+            echo "=== DIAGNOSTICS (df -h) ===" | tee -a "$sync_log"
+            df -h | tee -a "$sync_log"
+            echo "=== DIAGNOSTICS (.repo size) ===" | tee -a "$sync_log"
+            du -sh .repo 2>/dev/null | tee -a "$sync_log" || true
+          }
+          sync_fail() {
+            sync_diag
+            {
+              echo "::error::SYNC FAILED: $1"
+              tail -n 25 "$sync_log" | sed 's/^/  /'
+            } >&2
+          }
           # android.googlesource.com intermittently returns server-side quota errors
-          # ("RESOURCE_EXHAUSTED") for large prebuilt fetches; retry with backoff.
-          # Retries are incremental: already-fetched projects are skipped.
+          # ("RESOURCE_EXHAUSTED") for large prebuilt fetches, and Android 17 is
+          # larger than 21.0 so high -j can exhaust disk mid-sync. Retry with
+          # progressively lower parallelism; retries are incremental.
           sync_ok=0
           for attempt in 1 2 3 4 5; do
-            sync_jobs=12
-            if [ "$attempt" -ge 3 ]; then sync_jobs=4; fi
-            echo "=== repo sync attempt ${attempt}/5 (jobs=${sync_jobs}) ==="
+            case "$attempt" in
+              1) sync_jobs=8 ;;
+              2) sync_jobs=6 ;;
+              3) sync_jobs=4 ;;
+              4) sync_jobs=2 ;;
+              5) sync_jobs=1 ;;
+            esac
+            echo "=== repo sync attempt ${attempt}/5 (jobs=${sync_jobs}) ===" | tee -a "$sync_log"
+            df -h | tee -a "$sync_log"
             if repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune \
-                 --force-sync -j"${sync_jobs}"; then
+                 --force-sync -j"${sync_jobs}" 2>&1 | tee -a "$sync_log"; then
               sync_ok=1
               echo "repo sync succeeded on attempt ${attempt}"
               break
+            fi
+            if grep -q 'No space left on device' "$sync_log"; then
+              sync_fail "disk full during repo sync (attempt ${attempt}, jobs=${sync_jobs})"
+              exit 1
             fi
             if [ "$attempt" -lt 5 ]; then
               echo "repo sync attempt ${attempt} failed; retrying in $((attempt * 60))s" >&2
@@ -711,17 +739,19 @@ jobs:
             fi
           done
           if [ "$sync_ok" -ne 1 ]; then
-            echo "ERROR: repo sync failed after 5 attempts (AOSP quota / RESOURCE_EXHAUSTED?)" >&2
+            sync_fail "repo sync failed after 5 attempts (check RESOURCE_EXHAUSTED / quota above)"
             exit 1
           fi
-
           # Fetch real x86 WebView binary via Git LFS (single ~120 MB APK).
           # review.lineageos.org's LFS endpoint intermittently returns HTTP 502;
           # retry with backoff instead of failing the whole build at sync time.
           if [ -d external/chromium-webview/prebuilt/x86 ]; then
+            lfs_log="$RUNNER_TEMP/lfs.log"
+            : > "$lfs_log"
             lfs_ok=0
             for attempt in 1 2 3 4 5 6; do
-              if timeout 600 git -C external/chromium-webview/prebuilt/x86 lfs pull; then
+              echo "=== WebView LFS pull attempt ${attempt}/6 ===" | tee -a "$lfs_log"
+              if timeout 600 git -C external/chromium-webview/prebuilt/x86 lfs pull 2>&1 | tee -a "$lfs_log"; then
                 lfs_ok=1
                 break
               fi
@@ -731,17 +761,17 @@ jobs:
               fi
             done
             if [ "$lfs_ok" -ne 1 ]; then
-              echo "ERROR: failed to fetch x86 WebView LFS objects after 6 attempts" >&2
+              echo "::error::WEBVIEW LFS FAILED after 6 attempts" >&2
+              tail -n 25 "$lfs_log" | sed 's/^/  /' >&2
               exit 1
             fi
             apk_size=$(stat -c%s external/chromium-webview/prebuilt/x86/webview.apk 2>/dev/null || echo 0)
             if [ "$apk_size" -lt 1048576 ]; then
-              echo "ERROR: webview.apk is not a real LFS object (size=${apk_size} bytes; still a pointer?)" >&2
+              echo "::error::webview.apk is not a real LFS object (size=${apk_size} bytes; still a pointer?)" >&2
               exit 1
             fi
             ls -lh external/chromium-webview/prebuilt/x86/webview.apk
           fi
-
           # Reclaim ~30+ GB before compiling: drop .repo, unused legacy Clang versions (keep clang-r510928, clang-3289846 & clang-stable), and unused Rust versions (keep 1.75.0)
           # LineageOS' build-manifest target runs `python3 .repo/repo/repo manifest -r`;
           # save the pinned manifest now and leave a tiny stub that replays it after .repo is dropped.
@@ -1106,19 +1136,47 @@ jobs:
             -g default,-mips,-darwin,-notdefault,-qcom
           mkdir -p .repo/local_manifests
           cp "$GITHUB_WORKSPACE/repo/manifests/slim.xml" .repo/local_manifests/slim.xml
+          # Mirror sync output to a log file so failures can be surfaced as a
+          # GitHub Actions ::error:: annotation (job log downloads are blocked here).
+          sync_log="$RUNNER_TEMP/sync.log"
+          : > "$sync_log"
+          sync_diag() {
+            echo "=== DIAGNOSTICS (df -h) ===" | tee -a "$sync_log"
+            df -h | tee -a "$sync_log"
+            echo "=== DIAGNOSTICS (.repo size) ===" | tee -a "$sync_log"
+            du -sh .repo 2>/dev/null | tee -a "$sync_log" || true
+          }
+          sync_fail() {
+            sync_diag
+            {
+              echo "::error::SYNC FAILED: $1"
+              tail -n 25 "$sync_log" | sed 's/^/  /'
+            } >&2
+          }
           # android.googlesource.com intermittently returns server-side quota errors
-          # ("RESOURCE_EXHAUSTED") for large prebuilt fetches; retry with backoff.
-          # Retries are incremental: already-fetched projects are skipped.
+          # ("RESOURCE_EXHAUSTED") for large prebuilt fetches, and Android 17 is
+          # larger than 21.0 so high -j can exhaust disk mid-sync. Retry with
+          # progressively lower parallelism; retries are incremental.
           sync_ok=0
           for attempt in 1 2 3 4 5; do
-            sync_jobs=12
-            if [ "$attempt" -ge 3 ]; then sync_jobs=4; fi
-            echo "=== repo sync attempt ${attempt}/5 (jobs=${sync_jobs}) ==="
+            case "$attempt" in
+              1) sync_jobs=8 ;;
+              2) sync_jobs=6 ;;
+              3) sync_jobs=4 ;;
+              4) sync_jobs=2 ;;
+              5) sync_jobs=1 ;;
+            esac
+            echo "=== repo sync attempt ${attempt}/5 (jobs=${sync_jobs}) ===" | tee -a "$sync_log"
+            df -h | tee -a "$sync_log"
             if repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune \
-                 --force-sync -j"${sync_jobs}"; then
+                 --force-sync -j"${sync_jobs}" 2>&1 | tee -a "$sync_log"; then
               sync_ok=1
               echo "repo sync succeeded on attempt ${attempt}"
               break
+            fi
+            if grep -q 'No space left on device' "$sync_log"; then
+              sync_fail "disk full during repo sync (attempt ${attempt}, jobs=${sync_jobs})"
+              exit 1
             fi
             if [ "$attempt" -lt 5 ]; then
               echo "repo sync attempt ${attempt} failed; retrying in $((attempt * 60))s" >&2
@@ -1126,13 +1184,19 @@ jobs:
             fi
           done
           if [ "$sync_ok" -ne 1 ]; then
-            echo "ERROR: repo sync failed after 5 attempts (AOSP quota / RESOURCE_EXHAUSTED?)" >&2
+            sync_fail "repo sync failed after 5 attempts (check RESOURCE_EXHAUSTED / quota above)"
             exit 1
           fi
+          # Fetch real x86 WebView binary via Git LFS (single ~120 MB APK).
+          # review.lineageos.org's LFS endpoint intermittently returns HTTP 502;
+          # retry with backoff instead of failing the whole build at sync time.
           if [ -d external/chromium-webview/prebuilt/x86 ]; then
+            lfs_log="$RUNNER_TEMP/lfs.log"
+            : > "$lfs_log"
             lfs_ok=0
             for attempt in 1 2 3 4 5 6; do
-              if timeout 600 git -C external/chromium-webview/prebuilt/x86 lfs pull; then
+              echo "=== WebView LFS pull attempt ${attempt}/6 ===" | tee -a "$lfs_log"
+              if timeout 600 git -C external/chromium-webview/prebuilt/x86 lfs pull 2>&1 | tee -a "$lfs_log"; then
                 lfs_ok=1
                 break
               fi
@@ -1142,12 +1206,13 @@ jobs:
               fi
             done
             if [ "$lfs_ok" -ne 1 ]; then
-              echo "ERROR: failed to fetch x86 WebView LFS objects after 6 attempts" >&2
+              echo "::error::WEBVIEW LFS FAILED after 6 attempts" >&2
+              tail -n 25 "$lfs_log" | sed 's/^/  /' >&2
               exit 1
             fi
             apk_size=$(stat -c%s external/chromium-webview/prebuilt/x86/webview.apk 2>/dev/null || echo 0)
             if [ "$apk_size" -lt 1048576 ]; then
-              echo "ERROR: webview.apk is not a real LFS object (size=${apk_size} bytes; still a pointer?)" >&2
+              echo "::error::webview.apk is not a real LFS object (size=${apk_size} bytes; still a pointer?)" >&2
               exit 1
             fi
             ls -lh external/chromium-webview/prebuilt/x86/webview.apk
