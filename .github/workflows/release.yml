@@ -403,7 +403,7 @@ jobs:
               [ "$(basename "$rdir")" = "1.75.0" ] || rm -rf "$rdir"
             done
           fi
-          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
+          for jdir in prebuilts/jdk/jdk17/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
@@ -417,6 +417,8 @@ jobs:
           set -euxo pipefail
           REPO_SRC="$GITHUB_WORKSPACE/repo"
           mkdir -p "$BUILD_ROOT/device/asus" "$BUILD_ROOT/kernel/asus" "$BUILD_ROOT/vendor/asus" "$BUILD_ROOT/vendor/intel"
+          mkdir -p "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86"
+          touch "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86/.keep"
           rsync -a --delete "$REPO_SRC/device/asus/T00F/" "$BUILD_ROOT/device/asus/T00F/"
           rsync -a --delete "$REPO_SRC/kernel/asus/T00F/" "$BUILD_ROOT/kernel/asus/T00F/"
           rsync -a --delete "$REPO_SRC/vendor/asus/T00F/" "$BUILD_ROOT/vendor/asus/T00F/"
@@ -802,7 +804,7 @@ jobs:
             done
           fi
           # JDK 17 Linux x86_64 is the only Java toolchain used on this host.
-          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
+          for jdir in prebuilts/jdk/jdk17/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
@@ -820,6 +822,8 @@ jobs:
           set -euxo pipefail
           REPO_SRC="$GITHUB_WORKSPACE/repo"
           mkdir -p "$BUILD_ROOT/device/asus" "$BUILD_ROOT/kernel/asus" "$BUILD_ROOT/vendor/asus" "$BUILD_ROOT/vendor/intel"
+          mkdir -p "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86"
+          touch "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86/.keep"
           rsync -a --delete "$REPO_SRC/device/asus/T00F/" "$BUILD_ROOT/device/asus/T00F/"
           rsync -a --delete "$REPO_SRC/kernel/asus/T00F/" "$BUILD_ROOT/kernel/asus/T00F/"
           rsync -a --delete "$REPO_SRC/vendor/asus/T00F/" "$BUILD_ROOT/vendor/asus/T00F/"
@@ -1249,7 +1253,7 @@ jobs:
             done
           fi
           # JDK 17 Linux x86_64 is the only Java toolchain used on this host.
-          for jdir in prebuilts/jdk/jdk17/* prebuilts/jdk/jdk21/*; do
+          for jdir in prebuilts/jdk/jdk17/*; do
             case "$(basename "$jdir")" in
               linux-x86|Android.bp|BUILD.bazel|manifest.xml|update.sh) ;;
               *) rm -rf "$jdir" ;;
@@ -1264,6 +1268,8 @@ jobs:
 
           REPO_SRC="$GITHUB_WORKSPACE/repo"
           mkdir -p "$BUILD_ROOT/device/asus" "$BUILD_ROOT/kernel/asus" "$BUILD_ROOT/vendor/asus" "$BUILD_ROOT/vendor/intel"
+          mkdir -p "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86"
+          touch "$BUILD_ROOT/prebuilts/jdk/jdk21/linux-x86/.keep"
           rsync -a --delete "$REPO_SRC/device/asus/T00F/" "$BUILD_ROOT/device/asus/T00F/"
           rsync -a --delete "$REPO_SRC/kernel/asus/T00F/" "$BUILD_ROOT/kernel/asus/T00F/"
           rsync -a --delete "$REPO_SRC/vendor/asus/T00F/" "$BUILD_ROOT/vendor/asus/T00F/"
