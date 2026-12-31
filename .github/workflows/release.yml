@@ -416,16 +416,9 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
-          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
-          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
-          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
-          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
-          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
-          # initialize egl_display_t::strings_t so a failed eglInitialize()
-          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
-          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
-            | git -C "$BUILD_ROOT/frameworks/native" am
+          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
+          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
+          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Build ONLY changed delta targets with warm ccache
         run: |
@@ -794,16 +787,9 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
-          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
-          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
-          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
-          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
-          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
-          # initialize egl_display_t::strings_t so a failed eglInitialize()
-          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
-          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
-            | git -C "$BUILD_ROOT/frameworks/native" am
+          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
+          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
+          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Build LineageOS 24.0 ROM ZIP (Stage 1, soft limit 320m)
         id: build
@@ -1208,16 +1194,9 @@ jobs:
           if [ -d "$REPO_SRC/vendor/intel/houdini" ]; then
             rsync -a --delete "$REPO_SRC/vendor/intel/houdini/" "$BUILD_ROOT/vendor/intel/houdini/"
           fi
-          # Legacy-device LOS 24.0 compatibility patch set (no BPF, cgroup v1,
-          # GCC 4.9 kernel, legacy HIDL HALs, ANR/boot fixes, etc.)
-          git clone --depth=1 https://github.com/rINanDO/galaxys2-patches.git "$RUNNER_TEMP/galaxys2-patches"
-          chmod +x "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh"
-          "$RUNNER_TEMP/galaxys2-patches/LOS-24.0/apply.sh" "$BUILD_ROOT"
-          # GLES/EGL crash fix for legacy GLES2 GPUs (PowerVR SGX544MP2):
-          # initialize egl_display_t::strings_t so a failed eglInitialize()
-          # reports the real error instead of SIGSEGV'ing SurfaceFlinger.
-          curl -fsSL "https://raw.githubusercontent.com/rigaz29/android_build_oppo_A37-24/main/patches/frameworks_native/0003-EGL-inisialisasi-egl_display_t-strings_t-agar-tidak-.patch" \
-            | git -C "$BUILD_ROOT/frameworks/native" am
+          # Vendored LOS 24.0 legacy-device patch set (self-contained in this repo)
+          chmod +x "$REPO_SRC/scripts/apply-los24.sh"
+          "$REPO_SRC/scripts/apply-los24.sh" "$BUILD_ROOT"
 
       - name: Finish LineageOS 24.0 ROM ZIP with warm ccache
         id: build2

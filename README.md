@@ -31,5 +31,7 @@ by PowerVR SGX544MP2 (GLES 2.0 only). The `Ultra-Legacy-Hippeastrum`
 §6.1, commits `e2e91300`, `cd1402b9`, `c7f2fee2`, `93877b86`, `fcc10e35`,
 `d4f1d339`, `9fe1c2a8`, `b3ddc63b`, `e4247554`) documents the required
 forward-port; 5 commitler apply cleanly and 4 need manual conflict resolution
-in `RenderEngine.cpp` / `Android.bp`. CI currently applies only the clean
-`egl_display_t::strings_t` initialization fix from `rigaz29`.
+in `RenderEngine.cpp` / `Android.bp`. The applicable LOS 24.0 legacy patches (rINanDO `LOS-24.0`
+set + `rigaz29` `egl_display_t::strings_t` fix) are vendored in
+`patches/los24/` and applied by `scripts/apply-los24.sh`; no external patch
+repositories are fetched during CI.
