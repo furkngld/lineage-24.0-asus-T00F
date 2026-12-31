@@ -1,0 +1,3 @@
+#!/bin/sh
+# Unused stub for removed platform/prebuilts/android-emulator
+exit 1
