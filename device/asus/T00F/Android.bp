@@ -39,3 +39,15 @@ filegroup {
     name: "microdroid_gki_modules-android15-6.6-x86_64",
     srcs: ["trusty-stubs/share/qemu/dummy.rom"],
 }
+
+// Stub for the "javap" build tool from platform/prebuilts/jdk/jdk21, which
+// manifests/slim.xml drops to keep Soong analysis within the 15 GiB runner's
+// memory. external/cronet/stable's JNI header genrules reference javap.
+prebuilt_build_tool {
+    name: "javap",
+    target: {
+        linux: {
+            src: "jdk21-stubs/bin/javap",
+        },
+    },
+}
