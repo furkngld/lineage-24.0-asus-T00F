@@ -54,4 +54,36 @@
        thrash during Soong analysis; device/Android.bp stubs javap and the
        prebuilts/jdk/jdk21/linux-x86 path are created in the overlay step. -->
   <remove-project name="platform/prebuilts/jdk/jdk21" />
+
+  <!-- Structural slimming for the 16 GB GitHub runner: Soong analysis alone
+       exceeded 45 GB with these host-only / non-T00F projects synced.
+       external/cronet has a 21k-line generated Android.bp (WebView is a
+       prebuilt APK on T00F); Virtualization brings crosvm/microdroid Rust
+       crates; device/generic/trusty + trusty/* are Trusty QEMU/TEE host
+       tools never used on this Atom device. -->
+  <remove-project name="platform/external/cronet" />
+  <remove-project name="platform/packages/modules/Virtualization" />
+  <remove-project name="device/generic/trusty" />
+  <remove-project name="trusty/device/arm/generic-arm64" />
+  <remove-project name="trusty/device/arm/vexpress-a15" />
+  <remove-project name="trusty/device/common" />
+  <remove-project name="trusty/device/desktop" />
+  <remove-project name="trusty/device/nxp/imx7d" />
+  <remove-project name="trusty/device/x86/generic-x86_64" />
+  <remove-project name="trusty/lk/nxp" />
+  <remove-project name="trusty/host/common" />
+  <remove-project name="trusty/lk/trusty" />
+  <remove-project name="trusty/app/authmgr" />
+  <remove-project name="trusty/app/avb" />
+  <remove-project name="trusty/app/cast-auth" />
+  <remove-project name="trusty/app/confirmationui" />
+  <remove-project name="trusty/app/gatekeeper" />
+  <remove-project name="trusty/app/keymaster" />
+  <remove-project name="trusty/app/keymint" />
+  <remove-project name="trusty/app/sample" />
+  <remove-project name="trusty/app/secretkeeper" />
+  <remove-project name="trusty/app/storage" />
+  <remove-project name="LineageOS/android_trusty_user_base" />
+  <remove-project name="trusty/user/desktop" />
+  <remove-project name="trusty/vendor/google/aosp" />
 </manifest>
