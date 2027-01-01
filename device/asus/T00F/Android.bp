@@ -68,5 +68,6 @@ rust_library {
 cc_library_static {
     name: "libtrustystorageinterface",
     srcs: ["c-stubs/empty.c"],
+    host_supported: true,
     visibility: ["//visibility:public"],
 }
