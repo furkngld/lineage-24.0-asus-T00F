@@ -49,3 +49,11 @@ rust_library {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Empty static lib stub for libtrustycliinterface from the removed trusty/* tree.
+cc_library_static {
+    name: "libtrustycliinterface",
+    srcs: ["c-stubs/empty.c"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
