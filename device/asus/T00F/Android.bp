@@ -26,3 +26,11 @@ rust_defaults {
 cc_defaults {
     name: "avf_build_flags_cc",
 }
+
+// License stub for trusty_kernel_license, defined in the removed
+// trusty/lk/trusty tree; referenced by external/trusty/lk/Android.bp.
+license {
+    name: "trusty_kernel_license",
+    visibility: ["//visibility:public"],
+    license_kinds: ["SPDX-license-identifier-BSD"],
+}
