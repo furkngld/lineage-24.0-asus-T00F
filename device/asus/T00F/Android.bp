@@ -105,3 +105,14 @@ rust_library {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Minimal java_sdk_library stub for framework-virtualization (removed with
+// packages/modules/Virtualization). Provides .stubs.* variants referenced by
+// AppSearch test Android.bp; not built/installed on T00F.
+java_sdk_library {
+    name: "framework-virtualization",
+    srcs: ["java-stubs/Stub.java"],
+    sdk_version: "core_platform",
+    api_packages: ["android.system.virtualization"],
+    visibility: ["//visibility:public"],
+}
