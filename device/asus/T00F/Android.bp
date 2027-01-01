@@ -13,3 +13,10 @@ prebuilt_build_tool {
         },
     },
 }
+
+// Empty rust_defaults stub for avf_build_flags_rust, defined in
+// packages/modules/Virtualization (removed by manifests/slim.xml). Only
+// supplies conditional Rust cfgs; unused on non-AVF T00F.
+rust_defaults {
+    name: "avf_build_flags_rust",
+}
