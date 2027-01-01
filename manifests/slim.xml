@@ -57,11 +57,8 @@
 
   <!-- Structural slimming for the 16 GB GitHub runner: Soong analysis alone
        exceeded 45 GB with these host-only / non-T00F projects synced.
-       external/cronet has a 21k-line generated Android.bp (WebView is a
-       prebuilt APK on T00F); Virtualization brings crosvm/microdroid Rust
-       crates; device/generic/trusty + trusty/* are Trusty QEMU/TEE host
-       tools never used on this Atom device. -->
-  <remove-project name="platform/packages/modules/Virtualization" />
+       device/generic/trusty + trusty/* are Trusty QEMU/TEE host tools
+       never used on this Atom device. -->
   <remove-project name="device/generic/trusty" />
   <remove-project name="trusty/device/arm/generic-arm64" />
   <remove-project name="trusty/device/arm/vexpress-a15" />
