@@ -62,9 +62,9 @@ env:
   BUILD_HOSTNAME: github
   KBUILD_BUILD_USER: furkngld
   KBUILD_BUILD_HOST: github
-  GOGC: '20'
+  GOGC: '50'
   # Cap Go heap for soong_build on the 15 GiB runner (avoids swap thrash / runner shutdown).
-  GOMEMLIMIT: '8GiB'
+  GOMEMLIMIT: '12GiB'
   LANG: C
 
 jobs:
@@ -654,7 +654,7 @@ jobs:
             echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=20 || true
+            sudo sysctl -w vm.swappiness=100 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
@@ -1105,7 +1105,7 @@ jobs:
             echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=20 || true
+            sudo sysctl -w vm.swappiness=100 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
