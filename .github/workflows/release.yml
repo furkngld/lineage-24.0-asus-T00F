@@ -436,7 +436,7 @@ jobs:
           JOBS="${{ inputs.jobs || '0' }}"
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
-            if [ "$JOBS" -gt 1 ]; then JOBS=1; fi
+            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
           fi
 
           export USE_CCACHE=1
@@ -460,11 +460,11 @@ jobs:
           export WITH_DEXPREOPT="true"
           export ART_MODULE_BUILD_FROM_SOURCE=true
           export TMPDIR=/mnt/tmp
-          export _JAVA_OPTIONS="-Xmx1536m"
+          export _JAVA_OPTIONS="-Xmx3g"
           export NINJA_STATUS="[%f/%t %p] "
 
           echo "=== Building delta targets: out/target/product/T00F/module-info.json ${TARGETS} ==="
-          nice -n 15 m -j"${JOBS}" out/target/product/T00F/module-info.json ${TARGETS}
+          m -j"${JOBS}" out/target/product/T00F/module-info.json ${TARGETS}
           ccache -s || true
 
       - name: Save updated ccache
@@ -843,7 +843,7 @@ jobs:
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
             # Cap auto jobs at 3: -j4 + Xmx6g JVMs OOM-killed the runner (run 49157328078)
-            if [ "$JOBS" -gt 1 ]; then JOBS=1; fi
+            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
           fi
 
           export USE_CCACHE=1
@@ -866,7 +866,7 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
-          export _JAVA_OPTIONS="-Xmx1536m"
+          export _JAVA_OPTIONS="-Xmx3g"
 
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
@@ -894,7 +894,7 @@ jobs:
               sleep 2
             done ) &
           FREE_PID=$!
-          timeout --signal=INT --kill-after=5m 320m nice -n 15 build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
+          timeout --signal=INT --kill-after=5m 320m build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
@@ -1288,7 +1288,7 @@ jobs:
           if [ "$JOBS" = "0" ] || [ -z "$JOBS" ]; then
             JOBS="$(nproc)"
             # Cap auto jobs at 3: -j4 + Xmx6g JVMs OOM-killed the runner (run 49157328078)
-            if [ "$JOBS" -gt 1 ]; then JOBS=1; fi
+            if [ "$JOBS" -gt 3 ]; then JOBS=3; fi
           fi
 
           export USE_CCACHE=1
@@ -1306,7 +1306,7 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
-          export _JAVA_OPTIONS="-Xmx1536m"
+          export _JAVA_OPTIONS="-Xmx3g"
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
           ( while :; do
@@ -1333,7 +1333,7 @@ jobs:
               sleep 2
             done ) &
           FREE_PID=$!
-          nice -n 15 build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
+          build/soong/soong_ui.bash --make-mode -j"${JOBS}" bacon
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
