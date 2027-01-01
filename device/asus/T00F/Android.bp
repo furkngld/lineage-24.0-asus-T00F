@@ -40,3 +40,12 @@ rust_library {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Empty Rust stub for android.trusty.commservice-rust from removed trusty/* AIDL.
+rust_library {
+    name: "android.trusty.commservice-rust",
+    crate_name: "trusty_commservice_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
