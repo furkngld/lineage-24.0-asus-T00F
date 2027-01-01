@@ -645,23 +645,22 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
-          # Use compressed zram swap (no disk cost); fall back to disk swap only if
-          # zram cannot be enabled.
+          # Android 17 + DEXPREOPT needs ~30 GB RAM+swap on a 15 GiB runner.
+          # 32 GB zram alone burns CPU compressing/decompressing pages, starving
+          # the hosted runner heartbeat. Keep 8 GB zram for hot pages and use a
+          # 12 GB SSD-backed disk swapfile (CPU-cheap) for overflow.
           sudo modprobe zram num_devices=1 || true
           if [ -b /dev/zram0 ]; then
             echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
-            echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
+            echo 8G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
-          else
-            echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
-            sudo fallocate -l 12G /opt/swapfile
-            sudo chmod 600 /opt/swapfile
-            sudo mkswap /opt/swapfile
-            sudo swapon -p 100 /opt/swapfile
           fi
+          sudo fallocate -l 12G /opt/swapfile
+          sudo chmod 600 /opt/swapfile
+          sudo mkswap /opt/swapfile
+          sudo swapon -p 10 /opt/swapfile
+          sudo sysctl -w vm.swappiness=60 || true
           swapon --show || true
           zramctl || true
           df -h
@@ -1096,23 +1095,22 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
-          # Use compressed zram swap (no disk cost); fall back to disk swap only if
-          # zram cannot be enabled.
+          # Android 17 + DEXPREOPT needs ~30 GB RAM+swap on a 15 GiB runner.
+          # 32 GB zram alone burns CPU compressing/decompressing pages, starving
+          # the hosted runner heartbeat. Keep 8 GB zram for hot pages and use a
+          # 12 GB SSD-backed disk swapfile (CPU-cheap) for overflow.
           sudo modprobe zram num_devices=1 || true
           if [ -b /dev/zram0 ]; then
             echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
-            echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
+            echo 8G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
-          else
-            echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
-            sudo fallocate -l 12G /opt/swapfile
-            sudo chmod 600 /opt/swapfile
-            sudo mkswap /opt/swapfile
-            sudo swapon -p 100 /opt/swapfile
           fi
+          sudo fallocate -l 12G /opt/swapfile
+          sudo chmod 600 /opt/swapfile
+          sudo mkswap /opt/swapfile
+          sudo swapon -p 10 /opt/swapfile
+          sudo sysctl -w vm.swappiness=60 || true
           swapon --show || true
           zramctl || true
           df -h
