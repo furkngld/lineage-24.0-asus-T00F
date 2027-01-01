@@ -1,0 +1,56 @@
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] frameworks/base: drop framework-virtualization references
+
+packages/modules/Virtualization is removed by the slim manifest to keep
+Soong analysis within the 16 GB hosted runner memory. Remove the generated
+stub/impl dependencies on framework-virtualization.
+
+Change-Id: I7e05e414ef756c723d161c7a132f88ebc11f8302
+---
+ Android.bp     | 1 -
+ api/Android.bp | 1 -
+ api/api.go     | 3 +--
+ 3 files changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+--- a/Android.bp
++++ b/Android.bp
+@@ -451,7 +451,6 @@ java_library {
+     name: "framework-non-updatable-unbundled-impl-libs",
+     static_libs: [
+         "framework-location.impl",
+-        "framework-virtualization.impl",
+     ] + select(release_flag("RELEASE_TELECOM_MAINLINE_MODULE"), {
+         true: [],
+         default: [
+diff --git a/api/Android.bp b/api/Android.bp
+--- a/api/Android.bp
++++ b/api/Android.bp
+@@ -97,7 +97,6 @@ combined_apis {
+         "framework-telecom",
+         "framework-tethering",
+         "framework-uwb",
+-        "framework-virtualization",
+         "framework-wifi",
+         "i18n.module.public.api",
+     ] + select(release_flag("RELEASE_ONDEVICE_INTELLIGENCE_MODULE"), {
+diff --git a/api/api.go b/api/api.go
+--- a/api/api.go
++++ b/api/api.go
+@@ -28,7 +28,6 @@ import (
+ const art = "art.module.public.api"
+ const conscrypt = "conscrypt.module.public.api"
+ const i18n = "i18n.module.public.api"
+-const virtualization = "framework-virtualization"
+ const location = "framework-location"
+ const networkSecurityConfig = "framework-network-security-config"
+ const platformCrashrecovery = "framework-platformcrashrecovery"
+@@ -46,7 +45,7 @@ const platformTelephony = "framework-platformtelephony"
+ // In addition, the modules in this list are allowed to contribute to test APIs
+ // stubs.
+-var non_updatable_modules = []string{virtualization, location, platformCrashrecovery, ondeviceintelligence, platformTelephony}
++var non_updatable_modules = []string{location, platformCrashrecovery, ondeviceintelligence, platformTelephony}
+ 
+ // Map of RELEASE_ flags and the module associated with the flag.
+ type moduleFlagInfo struct {

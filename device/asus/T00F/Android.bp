@@ -72,3 +72,36 @@ filegroup {
     name: "microdroid_gki_modules-android15-6.6-x86_64",
     srcs: ["trusty-stubs/share/qemu/dummy.rom"],
 }
+
+// Stubs for packages/modules/Virtualization removed by manifests/slim.xml.
+rust_defaults {
+    name: "avf_build_flags_rust",
+}
+
+cc_defaults {
+    name: "avf_build_flags_cc",
+}
+
+rust_library {
+    name: "libdiced_open_dice",
+    crate_name: "diced_open_dice_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
+
+rust_library {
+    name: "libdiced_open_dice_multialg",
+    crate_name: "diced_open_dice_multialg_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
+
+rust_library {
+    name: "libcbor_util",
+    crate_name: "cbor_util_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}

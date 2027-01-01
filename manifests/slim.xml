@@ -82,4 +82,11 @@
   <remove-project name="LineageOS/android_trusty_user_base" />
   <remove-project name="trusty/user/desktop" />
   <remove-project name="trusty/vendor/google/aosp" />
+
+  <!-- Structural slimming for the 16 GB runner: Soong analysis of the full
+       Android 17 tree exceeded 45 GB. cronet is unused (WebView is prebuilt)
+       and Virtualization is unused on T00F; their dangling Soong references
+       are covered by stubs in device/asus/T00F and a frameworks/base patch. -->
+  <remove-project name="platform/external/cronet" />
+  <remove-project name="platform/packages/modules/Virtualization" />
 </manifest>
