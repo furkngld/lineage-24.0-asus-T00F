@@ -61,7 +61,6 @@
        prebuilt APK on T00F); Virtualization brings crosvm/microdroid Rust
        crates; device/generic/trusty + trusty/* are Trusty QEMU/TEE host
        tools never used on this Atom device. -->
-  <remove-project name="platform/external/cronet" />
   <remove-project name="platform/packages/modules/Virtualization" />
   <remove-project name="device/generic/trusty" />
   <remove-project name="trusty/device/arm/generic-arm64" />
