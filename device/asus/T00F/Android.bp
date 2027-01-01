@@ -62,3 +62,11 @@ rust_library {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Empty static lib stub for libtrustystorageinterface from the removed
+// trusty/user/app/storage tree (referenced by system/core/trusty/storage/proxy).
+cc_library_static {
+    name: "libtrustystorageinterface",
+    srcs: ["c-stubs/empty.c"],
+    visibility: ["//visibility:public"],
+}

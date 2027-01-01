@@ -1,0 +1,1 @@
+/* Empty translation unit for removed Trusty interface stub */
