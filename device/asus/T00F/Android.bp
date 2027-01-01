@@ -57,3 +57,16 @@ cc_library_static {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Filegroup stubs for microdroid GKI 6.6 modules from
+// kernel/prebuilts/common-modules/virtual-device/6.6/* removed by slim.xml.
+// Only 6.6 is removed; 6.12 variants come from the synced tree.
+filegroup {
+    name: "microdroid_gki_modules-android15-6.6-arm64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
+
+filegroup {
+    name: "microdroid_gki_modules-android15-6.6-x86_64",
+    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
+}
