@@ -30,3 +30,13 @@ cc_library_static {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Empty Rust stub for the AIDL crate android.trusty.provisioning-rust from
+// the removed trusty/* tree (used by keymint_provisioning_tool host tool).
+rust_library {
+    name: "android.trusty.provisioning-rust",
+    crate_name: "trusty_provisioning_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
