@@ -2,44 +2,6 @@ subdirs = [
     "sensors",
 ]
 
-// Minimal stubs for the two Soong modules defined by
-// platform/prebuilts/android-emulator/trusty-x86_64/Android.bp, which our slim
-// manifest removes to save disk. device/generic/trusty and
-// trusty/vendor/google/aosp still reference these names in their Android.bp
-// files for Trusty QEMU host tools that T00F never builds, so Soong needs the
-// module definitions to exist at analysis time.
-cc_prebuilt_binary {
-    name: "trusty_qemu_system_aarch64",
-    host_supported: true,
-    compile_multilib: "64",
-    prefer: true,
-    target: {
-        linux: {
-            srcs: ["trusty-stubs/bin/qemu-system-aarch64"],
-        },
-    },
-}
-
-filegroup {
-    name: "trusty_qemu_shared_files",
-    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
-}
-
-// Stubs for the two GKI microdroid module filegroups from
-// kernel/prebuilts/common-modules/virtual-device/6.6/* removed by
-// manifests/slim.xml. packages/modules/Virtualization references them in its
-// initrd genrules; T00F never builds microdroid GKI initrds. The 6.12
-// variants are still synced, so only 6.6 needs stubs here.
-filegroup {
-    name: "microdroid_gki_modules-android15-6.6-arm64",
-    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
-}
-
-filegroup {
-    name: "microdroid_gki_modules-android15-6.6-x86_64",
-    srcs: ["trusty-stubs/share/qemu/dummy.rom"],
-}
-
 // Stub for the "javap" build tool from platform/prebuilts/jdk/jdk21, which
 // manifests/slim.xml drops to keep Soong analysis within the 15 GiB runner's
 // memory. external/cronet/stable's JNI header genrules reference javap.
