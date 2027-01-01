@@ -52,3 +52,13 @@ rust_library {
     host_supported: true,
     visibility: ["//visibility:public"],
 }
+
+// Empty Rust stub for libcbor_util from the removed Virtualization tree;
+// only referenced by external/gsc-utils/boot_param_test (host test).
+rust_library {
+    name: "libcbor_util",
+    crate_name: "cbor_util_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
