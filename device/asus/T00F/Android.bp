@@ -20,3 +20,9 @@ prebuilt_build_tool {
 rust_defaults {
     name: "avf_build_flags_rust",
 }
+
+// Empty cc_defaults stub for avf_build_flags_cc, defined in the removed
+// packages/modules/Virtualization tree (used by system/core/init microdroid).
+cc_defaults {
+    name: "avf_build_flags_cc",
+}
