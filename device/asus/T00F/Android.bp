@@ -34,3 +34,21 @@ license {
     visibility: ["//visibility:public"],
     license_kinds: ["SPDX-license-identifier-BSD"],
 }
+
+// Empty Rust stubs for DICE crates from the removed Virtualization tree;
+// only referenced by authgraph tests and software_defined_vehicle tools.
+rust_library {
+    name: "libdiced_open_dice",
+    crate_name: "diced_open_dice_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
+
+rust_library {
+    name: "libdiced_open_dice_multialg",
+    crate_name: "diced_open_dice_multialg_stub",
+    srcs: ["rust-stubs/empty.rs"],
+    host_supported: true,
+    visibility: ["//visibility:public"],
+}
