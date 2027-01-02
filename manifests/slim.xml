@@ -3,6 +3,7 @@
   <!-- Slim manifest for x86 ASUS Zenfone 5 (T00F/T00J) on GitHub Actions free runners. -->
   <!-- Excludes ONLY large standalone binary prebuilts & emulators (~25+ GB saved, zero missing Soong module deps). -->
   <remove-project name="device/generic/arm64" />
+  <remove-project name="device/google/cuttlefish" />
   <remove-project name="device/google/cuttlefish_prebuilts" />
   <remove-project name="device/google/cuttlefish_vmm" />
   <!-- Keep kernel/prebuilts/6.1/* (required by packages/modules/Virtualization/microdroid) -->

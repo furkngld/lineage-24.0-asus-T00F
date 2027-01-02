@@ -1,0 +1,50 @@
+From 2c54b03187ae3711722c33f968adaf4063bc2ab9 Mon Sep 17 00:00:00 2001
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:57:37 +0300
+Subject: [PATCH] soong: skip missing namespace imports when
+ ALLOW_MISSING_DEPENDENCIES=true
+
+Slim manifests omit unrelated device/test trees (e.g. goldfish,
+cuttlefish, car). When ALLOW_MISSING_DEPENDENCIES=true, ignore
+unresolved soong_namespace imports instead of aborting analysis.
+---
+ android/namespace.go | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/android/namespace.go b/android/namespace.go
+index 09a2ec9..0d58a8a 100644
+--- a/android/namespace.go
++++ b/android/namespace.go
+@@ -314,6 +314,10 @@ func (r *NameResolver) Rename(oldName string, newName string, namespace blueprin
+ 
+ // resolve each element of namespace.importedNamespaceNames and put the result in namespace.visibleNamespaces
+ func (r *NameResolver) FindNamespaceImports(namespace *Namespace) (err error) {
++	return r.findNamespaceImports(namespace, false)
++}
++
++func (r *NameResolver) findNamespaceImports(namespace *Namespace, allowMissing bool) (err error) {
+ 	namespace.visibleNamespaces = make([]*Namespace, 0, 2+len(namespace.importedNamespaceNames))
+ 	// search itself first
+ 	namespace.visibleNamespaces = append(namespace.visibleNamespaces, namespace)
+@@ -323,6 +327,9 @@ func (r *NameResolver) FindNamespaceImports(namespace *Namespace) (err error) {
+ 	for _, name := range namespace.importedNamespaceNames {
+ 		imp, ok := r.namespaceAt(name)
+ 		if !ok {
++			if allowMissing {
++				continue
++			}
+ 			nextNsUp := r.findNamespace(name)
+ 			nextNsUpMsg := ""
+ 			if nextNsUp != nil && nextNsUp.Path != "." {
+@@ -494,7 +501,7 @@ func RegisterNamespaceMutator(ctx RegisterMutatorsContext) {
+ func namespaceMutator(ctx BottomUpMutatorContext) {
+ 	module, ok := ctx.Module().(*NamespaceModule)
+ 	if ok {
+-		err := module.resolver.FindNamespaceImports(module.namespace)
++		err := module.resolver.findNamespaceImports(module.namespace, ctx.Config().AllowMissingDependencies())
+ 		if err != nil {
+ 			ctx.ModuleErrorf(err.Error())
+ 		}
+-- 
+2.56.1
+
