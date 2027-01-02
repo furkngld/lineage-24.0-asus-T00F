@@ -1,0 +1,42 @@
+From df2e36ba2ed3ce24a60f4a93a9f723aff2ca23a0 Mon Sep 17 00:00:00 2001
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 15:07:55 +0300
+Subject: [PATCH] soong: guard missing team / nil Trendy_team_id in all_teams
+ singleton
+
+When ALLOW_MISSING_DEPENDENCIES=true omits a team module referenced
+by package.default_team, lookupDefaultTeam returned a zero-value
+teamProperties with found=true, causing nil pointer dereference on
+*teamProperties.Trendy_team_id in lookupTeamForAllModules.
+---
+ android/all_teams.go | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/android/all_teams.go b/android/all_teams.go
+index 5627b85..5c6b673 100644
+--- a/android/all_teams.go
++++ b/android/all_teams.go
+@@ -57,7 +57,10 @@ func (t *allTeamsSingleton) lookupDefaultTeam(bpFilePath string) (teamProperties
+ 	// return the Default_team listed in the package if is there.
+ 	if p, ok := t.packages[bpFilePath]; ok {
+ 		if defaultTeam := p.Default_team; defaultTeam != nil {
+-			return t.teams[*defaultTeam], true
++			if team, ok := t.teams[*defaultTeam]; ok {
++				return team, true
++			}
++			return teamProperties{}, false
+ 		}
+ 	}
+ 	// Strip a directory and go up.
+@@ -159,7 +162,7 @@ func (t *allTeamsSingleton) lookupTeamForAllModules() *team_proto.AllTeams {
+ 		}
+ 
+ 		trendy_team_id := ""
+-		if found {
++		if found && teamProperties.Trendy_team_id != nil {
+ 			trendy_team_id = *teamProperties.Trendy_team_id
+ 		}
+ 
+-- 
+2.56.1
+
