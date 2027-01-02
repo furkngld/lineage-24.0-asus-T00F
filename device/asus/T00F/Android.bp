@@ -84,7 +84,7 @@ cc_defaults {
 
 rust_library {
     name: "libdiced_open_dice",
-    crate_name: "diced_open_dice_stub",
+    crate_name: "diced_open_dice",
     srcs: ["rust-stubs/empty.rs"],
     host_supported: true,
     visibility: ["//visibility:public"],
@@ -92,7 +92,7 @@ rust_library {
 
 rust_library {
     name: "libdiced_open_dice_multialg",
-    crate_name: "diced_open_dice_multialg_stub",
+    crate_name: "diced_open_dice_multialg",
     srcs: ["rust-stubs/empty.rs"],
     host_supported: true,
     visibility: ["//visibility:public"],
@@ -100,7 +100,7 @@ rust_library {
 
 rust_library {
     name: "libcbor_util",
-    crate_name: "cbor_util_stub",
+    crate_name: "cbor_util",
     srcs: ["rust-stubs/empty.rs"],
     host_supported: true,
     visibility: ["//visibility:public"],
