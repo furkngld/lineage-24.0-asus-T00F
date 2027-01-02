@@ -1,0 +1,31 @@
+From 7549b8c80af5adbb836b8ae593351d72b0dd9c46 Mon Sep 17 00:00:00 2001
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 13:21:51 +0300
+Subject: [PATCH] soong: handle missing deps in
+ packageModule.GenerateBuildActions
+
+packageModule overrides ModuleBase.GenerateBuildActions and skipped
+calling ctx.GetMissingDependencies(), causing Blueprint to fail on
+missing default_team / license deps even when
+ALLOW_MISSING_DEPENDENCIES=true.
+---
+ android/package.go | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/android/package.go b/android/package.go
+index 7bca53b..751846f 100644
+--- a/android/package.go
++++ b/android/package.go
+@@ -66,6 +66,9 @@ func (p *packageModule) DepsMutator(ctx BottomUpMutatorContext) {
+ }
+ 
+ func (p *packageModule) GenerateBuildActions(ctx blueprint.ModuleContext) {
++	// Mirror ModuleBase.GenerateBuildActions so missing default_team /
++	// license deps from pruned trees do not fail ALLOW_MISSING_DEPENDENCIES builds.
++	ctx.GetMissingDependencies()
+ 	ctx.SetProvider(CommonModuleInfoProvider, &CommonModuleInfo{
+ 		Enabled: true,
+ 		PackageInfo: &PackageInfo{
+-- 
+2.56.1
+
