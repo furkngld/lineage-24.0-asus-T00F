@@ -1,0 +1,12 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Vendored from packages/modules/Virtualization/libs/libvm_payload/include.
+// Needed by external/icing (libicing_anywhere); rest of Virtualization is
+// removed by manifests/slim.xml to keep Soong analysis within 16 GB RAM.
+cc_library_headers {
+    name: "vm_payload_headers",
+    export_include_dirs: ["include"],
+    visibility: ["//visibility:public"],
+}
