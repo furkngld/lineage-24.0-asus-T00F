@@ -129,3 +129,12 @@ java_library {
     sdk_version: "core_platform",
     visibility: ["//visibility:public"],
 }
+
+// Empty static lib stub for MicrodroidDeviceTestLib from the removed
+// packages/modules/Virtualization tests (only used by AVF test APKs).
+java_library_static {
+    name: "MicrodroidDeviceTestLib",
+    srcs: ["java-stubs/TestLibStub.java"],
+    sdk_version: "core_platform",
+    visibility: ["//visibility:public"],
+}

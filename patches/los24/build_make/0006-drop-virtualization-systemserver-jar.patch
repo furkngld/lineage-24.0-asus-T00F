@@ -1,0 +1,25 @@
+From furkngld <furkngld@users.noreply.github.com> Sat Jan 2 00:00:00 2027
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] build/make: drop com.android.virt system server jar
+
+packages/modules/Virtualization is removed by the slim manifest; do not add
+its service-virtualization jar to PRODUCT_APEX_SYSTEM_SERVER_JARS, otherwise
+dexpreopt_systemserver_check requires a nonexistent module.
+
+Change-Id: I7e05e414ef756c723d161c7a132f88ebc11f8303
+---
+--- a/target/product/default_art_config.mk
++++ b/target/product/default_art_config.mk
+@@ -221,9 +221,6 @@
+ 
+ endif
+ 
+-ifeq ($(RELEASE_AVF_ENABLE_LLPVM_CHANGES),true)
+-  PRODUCT_APEX_SYSTEM_SERVER_JARS += com.android.virt:service-virtualization
+-endif
+ 
+ # List of jars on the platform that system_server loads dynamically using separate classloaders.
+ # Keep the list sorted library names.
+-- 
+2.50.0
