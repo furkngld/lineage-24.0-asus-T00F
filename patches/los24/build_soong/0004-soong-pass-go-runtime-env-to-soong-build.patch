@@ -1,0 +1,32 @@
+From 9d424d9b32c7a8029a0729fc558ef13af30fcad9 Mon Sep 17 00:00:00 2001
+From: furkngld <furkngld@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:31:29 +0300
+Subject: [PATCH] soong: pass SOONG_{GOGC,GOMEMLIMIT,GOMAXPROCS} to soong_build
+
+blueprint runs soong_build via `env -i`, which strips shell GOGC,
+GOMEMLIMIT and GOMAXPROCS. Forward SOONG_GOGC, SOONG_GOMEMLIMIT
+and SOONG_GOMAXPROCS into invocationEnv so memory-constrained CI
+runners can tune soong_build GC and concurrency without OOM.
+---
+ ui/build/soong.go | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/ui/build/soong.go b/ui/build/soong.go
+index 4521b4a..421f687 100644
+--- a/ui/build/soong.go
++++ b/ui/build/soong.go
+@@ -215,6 +215,11 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
+ 
+ 	commonArgs = append(commonArgs, "-l", filepath.Join(pb.config.FileListDir(), "Android.bp.list"))
+ 	invocationEnv := make(map[string]string)
++	for _, k := range []string{"GOGC", "GOMEMLIMIT", "GOMAXPROCS"} {
++		if v := os.Getenv("SOONG_" + k); v != "" {
++			invocationEnv[k] = v
++		}
++	}
+ 	if pb.debugPort != "" {
+ 		//debug mode
+ 		commonArgs = append(commonArgs, "--delve_listen", pb.debugPort,
+-- 
+2.56.1
+

@@ -87,4 +87,36 @@
        Android 17 tree exceeded 45 GB. Virtualization is unused on T00F; their dangling Soong references
        are covered by stubs in device/asus/T00F and a frameworks/base patch. -->
   <remove-project name="platform/packages/modules/Virtualization" />
+
+  <!-- Prune massive non-T00F test/automotive/emulator trees (zero Soong Go plugins)
+       to shrink the Android 17 Soong module graph and speed up repo sync.
+       Paired with ALLOW_MISSING_DEPENDENCIES=true in CI so unbuilt modules
+       never abort Soong analysis while real T00F targets still fail loudly in ninja. -->
+  <remove-project name="platform/cts" />
+  <remove-project name="platform/test/vts" />
+  <remove-project name="platform/test/vts-testcase/hal" />
+  <remove-project name="platform/test/vts-testcase/kernel" />
+  <remove-project name="platform/test/vts-testcase/nbu" />
+  <remove-project name="platform/test/vts-testcase/performance" />
+  <remove-project name="platform/test/vts-testcase/security" />
+  <remove-project name="platform/test/vts-testcase/vndk" />
+  <remove-project name="platform/test/cts-root" />
+  <remove-project name="platform/test/catbox" />
+  <remove-project name="platform/test/dittosuite" />
+  <remove-project name="platform/test/mlts/benchmark" />
+  <remove-project name="platform/test/mlts/models" />
+  <remove-project name="platform/external/deqp" />
+  <remove-project name="platform/external/ltp" />
+  <remove-project name="LineageOS/android_packages_services_Car" />
+  <remove-project name="LineageOS/android_device_generic_car" />
+  <remove-project name="LineageOS/android_device_google_car" />
+  <remove-project name="device/google/sdv" />
+  <remove-project name="device/google/sdv_display_safety" />
+  <remove-project name="device/google/trout" />
+  <remove-project name="LineageOS/android_device_google_atv" />
+  <remove-project name="LineageOS/android_device_generic_goldfish" />
+  <remove-project name="device/generic/armv7-a-neon" />
+  <remove-project name="platform/developers/build" />
+  <remove-project name="platform/pdk" />
+  <remove-project name="platform/prebuilts/rust-toolchain/linux-musl-x86" />
 </manifest>

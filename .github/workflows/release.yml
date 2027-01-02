@@ -395,7 +395,8 @@ jobs:
                  prebuilts/clang/host/linux-x86/clang-r475365b \
                  prebuilts/clang/host/linux-x86/clang-r498229b \
                  prebuilts/rust/darwin-x86 prebuilts/rust/windows-x86 prebuilts/rust/linux-musl-x86 \
-                 platform_testing/tools/automotive/proxy
+                 platform_testing/tools/automotive/proxy \
+                 platform_testing/tests
           if [ -d prebuilts/rust/linux-x86/1.75.0 ]; then
             for rdir in prebuilts/rust/linux-x86/[0-9]*; do
               [ "$(basename "$rdir")" = "1.75.0" ] || rm -rf "$rdir"
@@ -459,6 +460,9 @@ jobs:
 
           export WITH_DEXPREOPT="true"
           export ART_MODULE_BUILD_FROM_SOURCE=true
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export SOONG_GOGC=30
+          export SOONG_GOMAXPROCS=3
           export TMPDIR=/mnt/tmp
           export _JAVA_OPTIONS="-Xmx3g"
           export NINJA_STATUS="[%f/%t %p] "
@@ -643,15 +647,18 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
-          # Use compressed zram swap (fast, no disk I/O); keep -j1 to stay within it.
+          # Use 16G zstd zram (~4:1 compression => <=4 GiB physical RAM used,
+          # keeping >=11 GiB physical RAM free for soong_build + runner heartbeat).
+          # A temporary 24G NVMe swapfile (prio 10) is added right before soong_build
+          # and reclaimed automatically once ninja compilation begins.
           sudo modprobe zram num_devices=1 || true
           if [ -b /dev/zram0 ]; then
-            echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
-            echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
+            echo zstd | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || \
+              echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
+            echo 16G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
+            sudo sysctl -w vm.swappiness=80 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
@@ -811,7 +818,7 @@ jobs:
           # golden), but drop its ~5 GB .lsdump payload which the device build never uses.
           find prebuilts/abi-dumps/vndk -type f -name '*.lsdump' -delete || true
           # Remove Cuttlefish-only automotive test proxy so omitted device/google/cuttlefish has no dangling Soong ref
-          rm -rf platform_testing/tools/automotive/proxy
+          rm -rf platform_testing/tools/automotive/proxy platform_testing/tests
           df -h
 
       - name: Overlay ASUS Zenfone 5 (T00F/T00J) device/kernel/vendor trees
@@ -866,7 +873,18 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export SOONG_GOGC=30
+          export SOONG_GOMAXPROCS=3
           export _JAVA_OPTIONS="-Xmx3g"
+
+          # Add temporary 24G NVMe swapfile (prio 10, behind 16G zstd zram prio 100)
+          # strictly for Soong analysis so repo sync never touches disk swap and
+          # zram never starves physical RAM. Reclaimed automatically once ninja starts.
+          if sudo fallocate -l 24G /opt/soong_swapfile && sudo chmod 600 /opt/soong_swapfile && sudo mkswap /opt/soong_swapfile >/dev/null; then
+            sudo swapon -p 10 /opt/soong_swapfile || true
+          fi
+          swapon --show || true
 
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
@@ -884,6 +902,11 @@ jobs:
           # Once that edge has started, every other output is already built, so drop
           # out/soong/.intermediates (tens of GB; keep build/ for releasetools).
           ( while :; do
+              if [ -f /opt/soong_swapfile ] && [ -f out/combined-lineage_T00F.ninja ] && ! pgrep -x soong_build >/dev/null 2>&1 && ! pgrep -x ckati >/dev/null 2>&1; then
+                echo "Soong+Kati finished: reclaiming 24G /opt/soong_swapfile for compilation"
+                sudo swapoff /opt/soong_swapfile && sudo rm -f /opt/soong_swapfile || true
+                df -h / | awk 'NR==2{printf "after swap reclaim: disk used=%s avail=%s\n", $3, $4}'
+              fi
               if pgrep -f 'ota_from_target_files --verbose --path' >/dev/null 2>&1; then
                 echo "ota_from_target_files started: freeing out/soong/.intermediates"
                 df -h / | awk 'NR==2{printf "before: disk used=%s avail=%s\n", $3, $4}'
@@ -898,6 +921,10 @@ jobs:
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
+          if [ -f /opt/soong_swapfile ]; then
+            sudo swapoff /opt/soong_swapfile 2>/dev/null || true
+            sudo rm -f /opt/soong_swapfile || true
+          fi
           set -e
 
           if [ "$RC" -ne 0 ] && [ -d out/target/product/T00F/system ]; then
@@ -1093,15 +1120,18 @@ jobs:
           sudo rm -rf /usr/share/doc /usr/share/man /usr/share/locale || true
           sudo mkdir -p "$BUILD_ROOT" "$CCACHE_DIR"
           sudo chown -R "$(id -u):$(id -g)" "$BUILD_ROOT" "$CCACHE_DIR"
-          # Android 17 Soong analysis needs ~25-30 GB RAM+swap on a 15 GiB runner.
-          # Use compressed zram swap (fast, no disk I/O); keep -j1 to stay within it.
+          # Use 16G zstd zram (~4:1 compression => <=4 GiB physical RAM used,
+          # keeping >=11 GiB physical RAM free for soong_build + runner heartbeat).
+          # A temporary 24G NVMe swapfile (prio 10) is added right before soong_build
+          # and reclaimed automatically once ninja compilation begins.
           sudo modprobe zram num_devices=1 || true
           if [ -b /dev/zram0 ]; then
-            echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
-            echo 32G | sudo tee /sys/block/zram0/disksize >/dev/null
+            echo zstd | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || \
+              echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
+            echo 16G | sudo tee /sys/block/zram0/disksize >/dev/null
             sudo mkswap /dev/zram0
             sudo swapon -p 100 /dev/zram0
-            sudo sysctl -w vm.swappiness=100 || true
+            sudo sysctl -w vm.swappiness=80 || true
           else
             echo "WARNING: /dev/zram0 unavailable; falling back to 12G disk swapfile" >&2
             sudo fallocate -l 12G /opt/swapfile
@@ -1259,7 +1289,7 @@ jobs:
           # golden), but drop its ~5 GB .lsdump payload which the device build never uses.
           find prebuilts/abi-dumps/vndk -type f -name '*.lsdump' -delete || true
           # Remove Cuttlefish-only automotive test proxy so omitted device/google/cuttlefish has no dangling Soong ref
-          rm -rf platform_testing/tools/automotive/proxy
+          rm -rf platform_testing/tools/automotive/proxy platform_testing/tests
 
 
           REPO_SRC="$GITHUB_WORKSPACE/repo"
@@ -1306,7 +1336,18 @@ jobs:
 
           export WITH_DEXPREOPT="$WITH_DEXPREOPT_VAL"
           export ART_MODULE_BUILD_FROM_SOURCE=true
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export SOONG_GOGC=30
+          export SOONG_GOMAXPROCS=3
           export _JAVA_OPTIONS="-Xmx3g"
+
+          # Add temporary 24G NVMe swapfile (prio 10, behind 16G zstd zram prio 100)
+          # strictly for Soong analysis so repo sync never touches disk swap and
+          # zram never starves physical RAM. Reclaimed automatically once ninja starts.
+          if sudo fallocate -l 24G /opt/soong_swapfile && sudo chmod 600 /opt/soong_swapfile && sudo mkswap /opt/soong_swapfile >/dev/null; then
+            sudo swapon -p 10 /opt/soong_swapfile || true
+          fi
+          swapon --show || true
           set +e
           # Live resource monitor (helps diagnose runner memory/disk pressure)
           ( while :; do
@@ -1323,6 +1364,11 @@ jobs:
           # Once that edge has started, every other output is already built, so drop
           # out/soong/.intermediates (tens of GB; keep build/ for releasetools).
           ( while :; do
+              if [ -f /opt/soong_swapfile ] && [ -f out/combined-lineage_T00F.ninja ] && ! pgrep -x soong_build >/dev/null 2>&1 && ! pgrep -x ckati >/dev/null 2>&1; then
+                echo "Soong+Kati finished: reclaiming 24G /opt/soong_swapfile for compilation"
+                sudo swapoff /opt/soong_swapfile && sudo rm -f /opt/soong_swapfile || true
+                df -h / | awk 'NR==2{printf "after swap reclaim: disk used=%s avail=%s\n", $3, $4}'
+              fi
               if pgrep -f 'ota_from_target_files --verbose --path' >/dev/null 2>&1; then
                 echo "ota_from_target_files started: freeing out/soong/.intermediates"
                 df -h / | awk 'NR==2{printf "before: disk used=%s avail=%s\n", $3, $4}'
@@ -1337,6 +1383,10 @@ jobs:
           RC=$?
           kill "$MON_PID" 2>/dev/null || true
           kill "$FREE_PID" 2>/dev/null || true
+          if [ -f /opt/soong_swapfile ]; then
+            sudo swapoff /opt/soong_swapfile 2>/dev/null || true
+            sudo rm -f /opt/soong_swapfile || true
+          fi
           set -e
 
           if [ "$RC" -ne 0 ] && [ -d out/target/product/T00F/system ]; then
