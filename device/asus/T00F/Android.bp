@@ -120,3 +120,12 @@ java_sdk_library {
     module_lib: { enabled: true },
     visibility: ["//visibility:public"],
 }
+
+// Stub for AvfBuildFlags from packages/modules/Virtualization (removed by
+// slim.xml). frameworks/base only reads SUPPORT_AVF_ADVANCE_MULTITENANCY.
+java_library {
+    name: "AvfBuildFlags",
+    srcs: ["java-stubs/BuildFlags.java"],
+    sdk_version: "core_platform",
+    visibility: ["//visibility:public"],
+}
