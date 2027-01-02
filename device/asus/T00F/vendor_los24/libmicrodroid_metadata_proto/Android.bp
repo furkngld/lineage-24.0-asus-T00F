@@ -1,0 +1,29 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// Vendored from packages/modules/Virtualization/libs/libmicrodroid_payload_metadata
+// (Android 17). Needed by system/apex/apexd; the rest of Virtualization is
+// removed by manifests/slim.xml to keep Soong analysis within 16 GB RAM.
+cc_defaults {
+    name: "microdroid_metadata_default",
+    host_supported: true,
+    srcs: [
+        "metadata.proto",
+        "metadata.cc",
+    ],
+    shared_libs: [
+        "libbase",
+        "liblog",
+    ],
+    export_include_dirs: ["include"],
+}
+
+cc_library_static {
+    name: "lib_microdroid_metadata_proto",
+    proto: {
+        export_proto_headers: true,
+        type: "full",
+    },
+    defaults: ["microdroid_metadata_default"],
+}
